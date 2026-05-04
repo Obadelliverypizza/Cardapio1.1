@@ -1,0 +1,1505 @@
+<!DOCTYPE html><html lang="pt-BR"><head><meta name="x-poe-datastore-behavior" content="local_only"><meta http-equiv="Content-Security-Policy" content="default-src 'self' 'unsafe-inline' 'unsafe-eval' data: blob: https://cdnjs.cloudflare.com https://cdn.jsdelivr.net https://code.jquery.com https://unpkg.com https://d3js.org https://threejs.org https://cdn.plot.ly https://stackpath.bootstrapcdn.com https://maps.googleapis.com https://cdn.tailwindcss.com https://ajax.googleapis.com https://kit.fontawesome.com https://cdn.datatables.net https://maxcdn.bootstrapcdn.com https://code.highcharts.com https://tako-static-assets-production.s3.amazonaws.com https://www.youtube.com https://fonts.googleapis.com https://fonts.gstatic.com https://pfst.cf2.poecdn.net https://puc.poecdn.net https://i.imgur.com https://wikimedia.org https://*.icons8.com https://*.giphy.com https://picsum.photos https://images.unsplash.com; frame-src 'self' https://www.youtube.com https://trytako.com; child-src 'self'; manifest-src 'self'; worker-src 'self'; upgrade-insecure-requests; block-all-mixed-content;">
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>Pizzaria Delícia - Cardápio Digital</title>
+    <script src="https://cdn.tailwindcss.com"></script>
+    <script src="https://cdnjs.cloudflare.com/ajax/libs/html2canvas/1.4.1/html2canvas.min.js"></script>
+    <link href="https://fonts.googleapis.com/css2?family=Poppins:wght@300;400;500;600;700&amp;display=swap" rel="stylesheet">
+    <link href="https://fonts.googleapis.com/css2?family=Oswald:wght@400;700;900&family=Source+Sans+3:wght@400;600;700;900&display=swap" rel="stylesheet">
+    <script>
+        tailwind.config = {
+            darkMode: 'class',
+            theme: {
+                extend: {
+                    colors: {
+                        primary: {
+                            DEFAULT: '#D32F2F',
+                            dark: '#B71C1C',
+                            light: '#EF5350'
+                        },
+                        secondary: {
+                            DEFAULT: '#FFA000',
+                            dark: '#F57C00',
+                            light: '#FFB300'
+                        }
+                    },
+                    fontFamily: {
+                        sans: ['Poppins', 'sans-serif']
+                    }
+                }
+            }
+        }
+    </script>
+    <style>
+        * {
+            font-family: 'Poppins', sans-serif;
+        }
+
+        .pizza-pattern {
+            background-color: #FFF3E0;
+            background-image:
+                radial-gradient(circle at 20% 50%, rgba(255, 160, 0, 0.1) 0%, transparent 50%),
+                radial-gradient(circle at 80% 80%, rgba(211, 47, 47, 0.1) 0%, transparent 50%);
+        }
+
+        .dark .pizza-pattern {
+            background-color: #1a1a1a;
+            background-image:
+                radial-gradient(circle at 20% 50%, rgba(255, 160, 0, 0.05) 0%, transparent 50%),
+                radial-gradient(circle at 80% 80%, rgba(211, 47, 47, 0.05) 0%, transparent 50%);
+        }
+
+        .card-hover {
+            transition: all 0.3s cubic-bezier(0.4, 0, 0.2, 1);
+        }
+
+        .card-hover:hover {
+            transform: translateY(-4px);
+            box-shadow: 0 20px 25px -5px rgba(0, 0, 0, 0.1), 0 10px 10px -5px rgba(0, 0, 0, 0.04);
+        }
+
+        .fade-in {
+            animation: fadeIn 0.5s ease-in;
+        }
+
+        @keyframes fadeIn {
+            from { opacity: 0; transform: translateY(20px); }
+            to { opacity: 1; transform: translateY(0); }
+        }
+
+        .slide-in {
+            animation: slideIn 0.3s ease-out;
+        }
+
+        @keyframes slideIn {
+            from { transform: translateX(100%); }
+            to { transform: translateX(0); }
+        }
+
+        .pulse-animation {
+            animation: pulse 2s cubic-bezier(0.4, 0, 0.6, 1) infinite;
+        }
+
+        @keyframes pulse {
+            0%, 100% { opacity: 1; }
+            50% { opacity: 0.7; }
+        }
+
+        .cart-badge {
+            animation: bounce 0.5s ease-in-out;
+        }
+
+        @keyframes bounce {
+            0%, 100% { transform: scale(1); }
+            50% { transform: scale(1.2); }
+        }
+
+        /* Estilos do Burger Builder */
+        .burger-builder-container {
+            display: flex;
+            height: calc(100vh - 200px);
+            gap: 16px;
+            overflow: hidden;
+        }
+
+        .burger-menu-section {
+            flex: 1;
+            overflow-y: auto;
+            padding: 20px;
+            background: #f5f5f5;
+            border-radius: 8px;
+        }
+
+        .burger-order-panel {
+            width: 320px;
+            background: white;
+            border: 1px solid #e0e0e0;
+            border-radius: 8px;
+            display: flex;
+            flex-direction: column;
+            overflow: hidden;
+            box-shadow: 0 2px 8px rgba(0,0,0,0.1);
+        }
+
+        .burger-category-tabs {
+            display: flex;
+            gap: 8px;
+            overflow-x: auto;
+            padding-bottom: 8px;
+            margin-bottom: 16px;
+        }
+
+        .burger-tab-btn {
+            padding: 8px 12px;
+            border: 2px solid #ddd;
+            background: white;
+            border-radius: 6px;
+            cursor: pointer;
+            font-weight: 600;
+            font-size: 12px;
+            white-space: nowrap;
+            transition: all 0.2s;
+        }
+
+        .burger-tab-btn:hover {
+            border-color: #D32F2F;
+            color: #D32F2F;
+        }
+
+        .burger-tab-btn.active {
+            background: #D32F2F;
+            border-color: #D32F2F;
+            color: white;
+        }
+
+        .burger-ingredients-grid {
+            display: grid;
+            grid-template-columns: repeat(auto-fill, minmax(200px, 1fr));
+            gap: 12px;
+        }
+
+        .burger-ingredient-card {
+            background: white;
+            border: 2px solid #ddd;
+            border-radius: 8px;
+            padding: 12px;
+            cursor: pointer;
+            transition: all 0.2s;
+        }
+
+        .burger-ingredient-card:hover {
+            border-color: #D32F2F;
+            box-shadow: 0 2px 8px rgba(211, 47, 47, 0.2);
+        }
+
+        .burger-ingredient-card.selected {
+            border-color: #D32F2F;
+            background: #fff3e0;
+        }
+
+        .burger-ingredient-emoji {
+            font-size: 32px;
+            text-align: center;
+            margin-bottom: 8px;
+        }
+
+        .burger-ingredient-name {
+            font-weight: 700;
+            font-size: 13px;
+            margin-bottom: 4px;
+        }
+
+        .burger-ingredient-price {
+            font-size: 12px;
+            color: #D32F2F;
+            font-weight: 700;
+        }
+
+        .dark .burger-menu-section {
+            background: #1f2937;
+            color: white;
+        }
+
+        .dark .burger-ingredient-card {
+            background: #374151;
+            border-color: #4b5563;
+            color: white;
+        }
+
+        .dark .burger-ingredient-card.selected {
+            background: #1f2937;
+            border-color: #D32F2F;
+        }
+
+        @media (max-width: 768px) {
+            .burger-builder-container {
+                flex-direction: column;
+                height: auto;
+            }
+
+            .burger-order-panel {
+                width: 100%;
+                max-height: 300px;
+            }
+
+            .burger-ingredients-grid {
+                grid-template-columns: repeat(auto-fill, minmax(150px, 1fr));
+            }
+        }
+    </style>
+<script src="https://puc.poecdn.net/authenticated_preview_page/syncedState.3f7572448765332f3047.js"></script></head>
+<body class="min-h-screen pizza-pattern">
+    <!-- Container Principal -->
+    <div id="app" class="min-h-screen">
+        <!-- Tela Inicial -->
+        <div id="homeScreen" class="container mx-auto px-4 py-8 fade-in">
+            <div class="max-w-4xl mx-auto">
+                <!-- Header -->
+                <div class="text-center mb-12">
+                    <h1 class="text-5xl md:text-6xl font-bold text-primary mb-4">
+                        🍕  Oba Dellivery Pizzaria
+                    </h1>
+                    <p class="text-xl text-gray-600 dark:text-gray-300">
+                        Cardápio Digital Inteligente
+                    </p>
+                </div>
+
+                <!-- Opções de Acesso -->
+                <div class="grid md:grid-cols-2 gap-6">
+                    <!-- Área do Cliente -->
+                    <div class="card-hover bg-white dark:bg-gray-800 rounded-2xl shadow-lg p-8 cursor-pointer border-2 border-transparent hover:border-primary" onclick="showClientArea()">
+                        <div class="text-center">
+                            <div class="text-6xl mb-4">👨‍🍳</div>
+                            <h2 class="text-2xl font-bold text-gray-800 dark:text-white mb-3">
+                                Área do Cliente
+                            </h2>
+                            <p class="text-gray-600 dark:text-gray-300 mb-4">
+                                Explore nosso cardápio e faça seu pedido
+                            </p>
+                            <button class="bg-primary hover:bg-primary-dark text-white font-semibold py-3 px-6 rounded-lg transition-all">
+                                Ver Cardápio
+                            </button>
+                        </div>
+                    </div>
+
+                    <!-- Área Administrativa -->
+                    <div class="card-hover bg-white dark:bg-gray-800 rounded-2xl shadow-lg p-8 cursor-pointer border-2 border-transparent hover:border-secondary" onclick="showAdminLogin()">
+                        <div class="text-center">
+                            <div class="text-6xl mb-4">🔐</div>
+                            <h2 class="text-2xl font-bold text-gray-800 dark:text-white mb-3">
+                                Área Administrativa
+                            </h2>
+                            <p class="text-gray-600 dark:text-gray-300 mb-4">
+                                Gerencie seu cardápio e produtos
+                            </p>
+                            <button class="bg-secondary hover:bg-secondary-dark text-white font-semibold py-3 px-6 rounded-lg transition-all">
+                                Acessar Painel
+                            </button>
+                        </div>
+                    </div>
+                </div>
+            </div>
+        </div>
+
+        <!-- Área do Cliente -->
+        <div id="clientScreen" class="hidden">
+            <!-- Header do Cliente -->
+            <div class="bg-white dark:bg-gray-800 shadow-md sticky top-0 z-40">
+                <div class="container mx-auto px-4 py-4">
+                    <div class="flex justify-between items-center">
+                        <div class="flex items-center gap-3">
+                            <button onclick="backToHome()" class="text-gray-600 dark:text-gray-300 hover:text-primary transition-colors">
+                                ← Voltar
+                            </button>
+                            <h1 class="text-2xl md:text-3xl font-bold text-primary">
+                                🍕 Cardápio
+                            </h1>
+                        </div>
+                        <button onclick="toggleCart()" class="relative bg-primary hover:bg-primary-dark text-white font-semibold py-2 px-4 md:px-6 rounded-lg transition-all">
+                            🛒 Carrinho
+                            <span id="cartBadge" class="hidden absolute -top-2 -right-2 bg-secondary text-white text-xs font-bold rounded-full h-6 w-6 flex items-center justify-center cart-badge">0</span>
+                        </button>
+                    </div>
+                </div>
+            </div>
+
+            <!-- Conteúdo do Cardápio -->
+            <div class="container mx-auto px-4 py-8">
+                <!-- Filtros -->
+                <div class="mb-8">
+                    <div class="flex flex-wrap gap-3 justify-center">
+                        <button onclick="filterProducts('all')" class="filter-btn bg-primary text-white px-6 py-2 rounded-full font-semibold transition-all hover:bg-primary-dark">
+                            Todos
+                        </button>
+                        <button onclick="filterProducts('pizza')" class="filter-btn bg-gray-200 dark:bg-gray-700 text-gray-700 dark:text-gray-300 px-6 py-2 rounded-full font-semibold transition-all hover:bg-gray-300 dark:hover:bg-gray-600">
+                            Pizzas
+                        </button>
+                        <button onclick="filterProducts('bebida')" class="filter-btn bg-gray-200 dark:bg-gray-700 text-gray-700 dark:text-gray-300 px-6 py-2 rounded-full font-semibold transition-all hover:bg-gray-300 dark:hover:bg-gray-600">
+                            Bebidas
+                        </button>
+                        <button onclick="filterProducts('Supermercado')" class="filter-btn bg-gray-200 dark:bg-gray-700 text-gray-700 dark:text-gray-300 px-6 py-2 rounded-full font-semibold transition-all hover:bg-gray-300 dark:hover:bg-gray-600">
+                            Supermercado
+                        </button>
+                        <button onclick="filterProducts('Sanduíches')" class="filter-btn bg-gray-200 dark:bg-gray-700 text-gray-700 dark:text-gray-300 px-6 py-2 rounded-full font-semibold transition-all hover:bg-gray-300 dark:hover:bg-gray-600">
+                            Sanduíches
+                        </button>
+                        <button onclick="filterProducts('acompanhamentos')" class="filter-btn bg-gray-200 dark:bg-gray-700 text-gray-700 dark:text-gray-300 px-6 py-2 rounded-full font-semibold transition-all hover:bg-gray-300 dark:hover:bg-gray-600">
+                            Acompanhamentos
+                        </button>
+                        <button onclick="filterProducts('Promoção do dia')" class="filter-btn bg-gray-200 dark:bg-gray-700 text-gray-700 dark:text-gray-300 px-6 py-2 rounded-full font-semibold transition-all hover:bg-gray-300 dark:hover:bg-gray-600">
+                            Promoção do dia 
+                        </button>
+                    </div>
+                </div>
+
+                <!-- Conteúdo Normal de Produtos -->
+                <div id="normalProductsContainer" class="block">
+                    <!-- Grid de Produtos -->
+                    <div id="productsGrid" class="grid grid-cols-1 md:grid-cols-2 lg:grid-cols-3 gap-6">
+                        <!-- Produtos serão inseridos aqui -->
+                    </div>
+
+                    <!-- Mensagem quando vazio -->
+                    <div id="emptyMessage" class="hidden text-center py-16">
+                        <div class="text-6xl mb-4">📦</div>
+                        <p class="text-xl text-gray-600 dark:text-gray-400">
+                           ⚠️ Os produtos estarão disponíveis em breve
+                        </p>
+                    </div>
+                </div>
+
+                <!-- Burger Builder (aparece apenas quando filtro é Sanduíches) -->
+                <div id="burgerBuilderContainer" class="hidden">
+                    <div class="burger-builder-container">
+                        <!-- Menu de Ingredientes -->
+                        <div class="burger-menu-section">
+                            <!-- Category tabs -->
+                            <div class="burger-category-tabs" id="burgerCategoryTabs"></div>
+
+                            <!-- Ingredientes Grid -->
+                            <div class="burger-ingredients-grid" id="burgerIngredientsGrid"></div>
+                        </div>
+
+                        <!-- Painel de Pedido -->
+                        <div class="burger-order-panel">
+                            <div style="padding: 16px; border-bottom: 1px solid #e0e0e0;">
+                                <h3 style="font-weight: 900; font-size: 13px; text-transform: uppercase; letter-spacing: 1px;">🛒 Meu Sanduíche</h3>
+                            </div>
+
+                            <div id="burgerOrdersList" style="flex: 1; overflow-y: auto; padding: 12px;"></div>
+
+                            <div style="padding: 16px; border-top: 1px solid #e0e0e0;">
+                                <div style="display: flex; justify-content: space-between; align-items: center; margin-bottom: 12px;">
+                                    <div>
+                                        <div style="font-size: 11px; color: #666; font-weight: 700; text-transform: uppercase; letter-spacing: 1px;">Total</div>
+                                        <div id="burgerTotalAmount" style="font-size: 24px; font-weight: 900; color: #D32F2F;">R$ 0.00</div>
+                                    </div>
+                                </div>
+                                <button onclick="addBurgerToCart()" style="width: 100%; padding: 12px; background: #D32F2F; color: white; border: none; border-radius: 6px; font-weight: 900; font-size: 12px; cursor: pointer; transition: all 0.2s;" onmouseover="this.style.background='#B71C1C'" onmouseout="this.style.background='#D32F2F'">
+                                    🛒 ADICIONAR AO CARRINHO
+                                </button>
+                            </div>
+                        </div>
+                    </div>
+                </div>
+            </div>
+        </div>
+
+        <!-- Área Administrativa -->
+        <div id="adminScreen" class="hidden">
+            <!-- Header Admin -->
+            <div class="bg-gradient-to-r from-secondary to-secondary-dark shadow-md sticky top-0 z-40">
+                <div class="container mx-auto px-4 py-4">
+                    <div class="flex justify-between items-center">
+                        <div class="flex items-center gap-3">
+                            <button onclick="logoutAdmin()" class="text-white hover:text-gray-200 transition-colors">
+                                ← Sair
+                            </button>
+                            <h1 class="text-2xl md:text-3xl font-bold text-white">
+                                ⚙️ Painel Administrativo
+                            </h1>
+                        </div>
+                        <button onclick="showAddProductModal()" class="bg-white text-secondary hover:bg-gray-100 font-semibold py-2 px-4 md:px-6 rounded-lg transition-all">
+                            ➕ Novo Produto
+                        </button>
+                    </div>
+                </div>
+            </div>
+
+            <!-- Conteúdo Admin -->
+            <div class="container mx-auto px-4 py-8">
+                <!-- Estatísticas -->
+                <div class="grid grid-cols-1 md:grid-cols-3 gap-6 mb-8">
+                    <div class="bg-white dark:bg-gray-800 rounded-xl shadow-md p-6">
+                        <div class="flex items-center justify-between">
+                            <div>
+                                <p class="text-gray-600 dark:text-gray-400 text-sm">Total de Produtos</p>
+                                <p id="totalProducts" class="text-3xl font-bold text-primary">0</p>
+                            </div>
+                            <div class="text-4xl">📦</div>
+                        </div>
+                    </div>
+                    <div class="bg-white dark:bg-gray-800 rounded-xl shadow-md p-6">
+                        <div class="flex items-center justify-between">
+                            <div>
+                                <p class="text-gray-600 dark:text-gray-400 text-sm">Pizzas</p>
+                                <p id="totalPizzas" class="text-3xl font-bold text-primary">0</p>
+                            </div>
+                            <div class="text-4xl">🍕</div>
+                        </div>
+                    </div>
+                    <div class="bg-white dark:bg-gray-800 rounded-xl shadow-md p-6">
+                        <div class="flex items-center justify-between">
+                            <div>
+                                <p class="text-gray-600 dark:text-gray-400 text-sm">Outros</p>
+                                <p id="totalOthers" class="text-3xl font-bold text-primary">0</p>
+                            </div>
+                            <div class="text-4xl">🥤</div>
+                        </div>
+                    </div>
+                </div>
+
+                <!-- Configuração do WhatsApp -->
+                <div class="bg-white dark:bg-gray-800 rounded-xl shadow-md p-6 mb-8">
+                    <h2 class="text-xl font-bold text-gray-800 dark:text-white mb-4 flex items-center gap-2">
+                        💬 Configurações do WhatsApp
+                    </h2>
+                    <div class="space-y-3">
+                        <div>
+                            <label class="block text-gray-700 dark:text-gray-300 font-semibold mb-2 text-sm">
+                                Número do WhatsApp (opcional)
+                            </label>
+                            <input type="text" id="whatsappNumberInput" placeholder="Ex: 5564984079574" class="w-full px-4 py-3 text-base rounded-lg border-2 border-gray-300 dark:border-gray-600 dark:bg-gray-700 dark:text-white focus:border-secondary focus:outline-none transition-colors" onchange="saveWhatsAppNumber()">
+                            <p class="text-xs text-gray-500 dark:text-gray-400 mt-2">
+                                Formato: Código do país + DDD + Número (sem espaços ou caracteres especiais)<br>
+                                Exemplo: 5564981261464 (Brasil: 55, Goiás: 64, Número: 981261464)
+                            </p>
+                        </div>
+                    </div>
+                </div>
+
+                <!-- Lista de Produtos Admin -->
+                <div class="bg-white dark:bg-gray-800 rounded-xl shadow-md overflow-hidden">
+                    <div class="p-6">
+                        <h2 class="text-2xl font-bold text-gray-800 dark:text-white mb-4">
+                            Gerenciar Produtos
+                        </h2>
+                        <div id="adminProductsList" class="space-y-3">
+                            <!-- Produtos admin serão inseridos aqui -->
+                        </div>
+                        <div id="adminEmptyMessage" class="hidden text-center py-12">
+                            <div class="text-6xl mb-4">📝</div>
+                            <p class="text-xl text-gray-600 dark:text-gray-400">
+                                Nenhum produto cadastrado. Clique em "Novo Produto" para começar!
+                            </p>
+                        </div>
+                    </div>
+                </div>
+            </div>
+        </div>
+    </div>
+
+    <!-- Modal de Login Admin -->
+    <div id="loginModal" class="hidden fixed inset-0 bg-black bg-opacity-50 flex items-center justify-center z-50 px-4">
+        <div class="bg-white dark:bg-gray-800 rounded-2xl shadow-2xl max-w-md w-full p-8 fade-in">
+            <h2 class="text-3xl font-bold text-gray-800 dark:text-white mb-6 text-center">
+                🔐 Login Administrativo
+            </h2>
+            <div class="space-y-4">
+                <div>
+                    <label class="block text-gray-700 dark:text-gray-300 font-semibold mb-2">
+                        Senha
+                    </label>
+                    <input type="password" id="adminPassword" class="w-full px-4 py-3 text-base rounded-lg border-2 border-gray-300 dark:border-gray-600 dark:bg-gray-700 dark:text-white focus:border-secondary focus:outline-none transition-colors" placeholder="Digite a senha">
+                </div>
+                <div class="flex gap-3 pt-4">
+                    <button onclick="closeLoginModal()" class="flex-1 px-6 py-3 text-gray-600 dark:text-gray-400 hover:bg-gray-100 dark:hover:bg-gray-700 rounded-lg font-semibold transition-all">
+                        Cancelar
+                    </button>
+                    <button onclick="loginAdmin()" class="flex-1 px-6 py-3 bg-secondary hover:bg-secondary-dark text-white rounded-lg font-semibold transition-all">
+                        Entrar
+                    </button>
+                </div>
+            </div>
+        </div>
+    </div>
+
+    <!-- Modal de Adicionar/Editar Produto -->
+    <div id="productModal" class="hidden fixed inset-0 bg-black bg-opacity-50 flex items-center justify-center z-50 px-4 overflow-y-auto">
+        <div class="bg-white dark:bg-gray-800 rounded-2xl shadow-2xl max-w-2xl w-full p-8 my-8 fade-in">
+            <h2 id="productModalTitle" class="text-3xl font-bold text-gray-800 dark:text-white mb-6">
+                ➕ Novo Produto
+            </h2>
+            <div class="space-y-4">
+                <input type="hidden" id="editProductId">
+                <div>
+                    <label class="block text-gray-700 dark:text-gray-300 font-semibold mb-2">
+                        Nome do Produto *
+                    </label>
+                    <input type="text" id="productName" class="w-full px-4 py-3 text-base rounded-lg border-2 border-gray-300 dark:border-gray-600 dark:bg-gray-700 dark:text-white focus:border-primary focus:outline-none transition-colors" placeholder="Ex: Pizza Margherita">
+                </div>
+                <div>
+                    <label class="block text-gray-700 dark:text-gray-300 font-semibold mb-2">
+                        Categoria *
+                    </label>
+                    <select id="productCategory" class="w-full px-4 py-3 text-base rounded-lg border-2 border-gray-300 dark:border-gray-600 dark:bg-gray-700 dark:text-white focus:border-primary focus:outline-none transition-colors">
+                        <option value="Pizzas">🍕 Pizzas</option>
+                        <option value="Bebidas">🥤 Bebidas</option>
+                        <option value="Supermercado">🛒 Supermercado</option>
+                        <option value="Sanduíches">🥪 Sanduíches</option>
+                        <option value="Acompanhamentos">🍟 Acompanhamentos</option>
+                        <option value="Promoção do dia">🧈 Promoção do dia </option>
+                    </select>
+                </div>
+                <div>
+                    <label class="block text-gray-700 dark:text-gray-300 font-semibold mb-2">
+                        Descrição
+                    </label>
+                    <textarea id="productDescription" rows="3" class="w-full px-4 py-3 text-base rounded-lg border-2 border-gray-300 dark:border-gray-600 dark:bg-gray-700 dark:text-white focus:border-primary focus:outline-none transition-colors" placeholder="Descreva o produto..."></textarea>
+                </div>
+                <div class="grid grid-cols-1 md:grid-cols-2 gap-4">
+                    <div>
+                        <label class="block text-gray-700 dark:text-gray-300 font-semibold mb-2">
+                            Preço (R$) *
+                        </label>
+                        <input type="number" id="productPrice" step="0.01" min="0" class="w-full px-4 py-3 text-base rounded-lg border-2 border-gray-300 dark:border-gray-600 dark:bg-gray-700 dark:text-white focus:border-primary focus:outline-none transition-colors" placeholder="0,00">
+                    </div>
+                    <div>
+                        <label class="block text-gray-700 dark:text-gray-300 font-semibold mb-2">
+                            Emoji/Ícone
+                        </label>
+                        <input type="text" id="productEmoji" maxlength="2" class="w-full px-4 py-3 text-base text-center text-2xl rounded-lg border-2 border-gray-300 dark:border-gray-600 dark:bg-gray-700 dark:text-white focus:border-primary focus:outline-none transition-colors" placeholder="🍕">
+                    </div>
+                </div>
+                <div class="flex gap-3 pt-4">
+                    <button onclick="closeProductModal()" class="flex-1 px-6 py-3 text-gray-600 dark:text-gray-400 hover:bg-gray-100 dark:hover:bg-gray-700 rounded-lg font-semibold transition-all">
+                        Cancelar
+                    </button>
+                    <button onclick="saveProduct()" class="flex-1 px-6 py-3 bg-primary hover:bg-primary-dark text-white rounded-lg font-semibold transition-all">
+                        Salvar
+                    </button>
+                </div>
+            </div>
+        </div>
+    </div>
+
+    <!-- Modal de Confirmação Customizado -->
+    <div id="confirmModal" class="hidden fixed inset-0 bg-black bg-opacity-50 flex items-center justify-center z-50 px-4">
+        <div class="bg-white dark:bg-gray-800 rounded-2xl shadow-2xl max-w-md w-full p-8 fade-in">
+            <h3 id="confirmTitle" class="text-2xl font-bold text-gray-800 dark:text-white mb-4"></h3>
+            <p id="confirmMessage" class="text-gray-600 dark:text-gray-300 mb-6"></p>
+            <div class="flex gap-3">
+                <button id="confirmCancel" class="flex-1 px-6 py-3 text-gray-600 dark:text-gray-400 hover:bg-gray-100 dark:hover:bg-gray-700 rounded-lg font-semibold transition-all">
+                    Cancelar
+                </button>
+                <button id="confirmOk" class="flex-1 px-6 py-3 bg-primary hover:bg-primary-dark text-white rounded-lg font-semibold transition-all">
+                    Confirmar
+                </button>
+            </div>
+        </div>
+    </div>
+
+    <!-- Modal de Alerta Customizado -->
+    <div id="alertModal" class="hidden fixed inset-0 bg-black bg-opacity-50 flex items-center justify-center z-50 px-4">
+        <div class="bg-white dark:bg-gray-800 rounded-2xl shadow-2xl max-w-md w-full p-8 fade-in">
+            <div id="alertIcon" class="text-6xl text-center mb-4"></div>
+            <h3 id="alertTitle" class="text-2xl font-bold text-gray-800 dark:text-white mb-4 text-center"></h3>
+            <p id="alertMessage" class="text-gray-600 dark:text-gray-300 mb-6 text-center"></p>
+            <button id="alertOk" class="w-full px-6 py-3 bg-primary hover:bg-primary-dark text-white rounded-lg font-semibold transition-all">
+                OK
+            </button>
+        </div>
+    </div>
+
+    <!-- Modal de Comprovante -->
+    <div id="receiptModal" class="hidden fixed inset-0 bg-black bg-opacity-50 flex items-center justify-center z-50 px-4 overflow-y-auto">
+        <div class="bg-white dark:bg-gray-800 rounded-2xl shadow-2xl max-w-md w-full my-8">
+            <div class="p-6">
+                <div class="flex justify-between items-center mb-6">
+                    <h2 class="text-2xl font-bold text-gray-800 dark:text-white">
+                        ✅ Pedido Confirmado!
+                    </h2>
+                    <button onclick="closeReceiptModal()" class="text-gray-600 dark:text-gray-400 hover:text-gray-800 dark:hover:text-white text-2xl">
+                        ✕
+                    </button>
+                </div>
+
+                <!-- Comprovante Visual -->
+                <div id="receiptContent" class="bg-white rounded-lg p-6 mb-6" style="font-family: 'Poppins', sans-serif;">
+                    <!-- Cabeçalho do Comprovante -->
+                    <div class="text-center mb-6 pb-4 border-b-2 border-dashed border-gray-300">
+                        <div class="text-5xl mb-2">🍕</div>
+                        <h1 class="text-2xl font-bold text-primary mb-1">Pizzaria Delícia</h1>
+                        <p class="text-sm text-gray-600">Cardápio Digital</p>
+                        <p class="text-xs text-gray-500 mt-2">Pedido #<span id="orderNumber"></span></p>
+                        <p class="text-xs text-gray-500" id="orderDate"></p>
+                    </div>
+
+                    <!-- Itens do Pedido -->
+                    <div class="mb-6">
+                        <h3 class="font-bold text-gray-800 mb-3 text-sm uppercase">Itens do Pedido</h3>
+                        <div id="receiptItems" class="space-y-2">
+                            <!-- Itens serão inseridos aqui -->
+                        </div>
+                    </div>
+
+                    <!-- Totais -->
+                    <div class="border-t-2 border-gray-300 pt-4 space-y-2">
+                        <div class="flex justify-between text-sm">
+                            <span class="text-gray-600">Subtotal:</span>
+                            <span id="receiptSubtotal" class="font-semibold text-gray-800">R$ 0,00</span>
+                        </div>
+                        <div class="flex justify-between text-lg font-bold">
+                            <span class="text-gray-800">Total:</span>
+                            <span id="receiptTotal" class="text-primary">R$ 0,00</span>
+                        </div>
+                    </div>
+
+                    <!-- Rodapé -->
+                    <div class="mt-6 pt-4 border-t-2 border-dashed border-gray-300 text-center">
+                        <p class="text-xs text-gray-500">Obrigado pela preferência!</p>
+                        <p class="text-xs text-gray-500">Entre em contato para confirmar seu pedido</p>
+                    </div>
+                </div>
+
+                <!-- Botões de Ação -->
+                <div class="space-y-3">
+                    <button onclick="downloadReceipt()" class="w-full bg-primary hover:bg-primary-dark text-white font-bold py-3 rounded-lg transition-all flex items-center justify-center gap-2">
+                        📥 Baixar Comprovante
+                    </button>
+                    <button onclick="shareWhatsApp()" class="w-full bg-green-500 hover:bg-green-600 text-white font-bold py-3 rounded-lg transition-all flex items-center justify-center gap-2">
+                        💬 Enviar no WhatsApp
+                    </button>
+                    <button onclick="closeReceiptModal()" class="w-full bg-gray-200 dark:bg-gray-700 hover:bg-gray-300 dark:hover:bg-gray-600 text-gray-700 dark:text-gray-300 font-semibold py-3 rounded-lg transition-all">
+                        Fechar
+                    </button>
+                </div>
+
+                <div class="mt-4 text-center">
+                    <p class="text-xs text-gray-500 dark:text-gray-400">
+                        💡 Dica: Baixe o comprovante e envie para a pizzaria via WhatsApp
+                    </p>
+                </div>
+            </div>
+        </div>
+    </div>
+
+    <!-- Carrinho Lateral -->
+    <div id="cartSidebar" class="hidden fixed inset-y-0 right-0 w-full md:w-96 bg-white dark:bg-gray-800 shadow-2xl z-50 slide-in overflow-y-auto">
+        <div class="p-6">
+            <div class="flex justify-between items-center mb-6">
+                <h2 class="text-2xl font-bold text-gray-800 dark:text-white">
+                    🛒 Seu Carrinho
+                </h2>
+                <button onclick="toggleCart()" class="text-gray-600 dark:text-gray-400 hover:text-gray-800 dark:hover:text-white text-2xl">
+                    ✕
+                </button>
+            </div>
+
+            <div id="cartItems" class="space-y-4 mb-6">
+                <!-- Itens do carrinho serão inseridos aqui -->
+            </div>
+
+            <div id="cartEmpty" class="text-center py-12">
+                <div class="text-6xl mb-4">🛒</div>
+                <p class="text-gray-600 dark:text-gray-400">
+                    Seu carrinho está vazio
+                </p>
+            </div>
+
+            <div id="cartSummary" class="hidden border-t-2 border-gray-200 dark:border-gray-700 pt-6 space-y-4">
+                <div class="flex justify-between text-lg">
+                    <span class="text-gray-600 dark:text-gray-400">Subtotal:</span>
+                    <span id="cartSubtotal" class="font-semibold text-gray-800 dark:text-white">R$ 0,00</span>
+                </div>
+                <div class="flex justify-between text-2xl font-bold">
+                    <span class="text-gray-800 dark:text-white">Total:</span>
+                    <span id="cartTotal" class="text-primary">R$ 0,00</span>
+                </div>
+                <button onclick="finishOrder()" class="w-full bg-primary hover:bg-primary-dark text-white font-bold py-4 rounded-lg transition-all text-lg">
+                    Finalizar Pedido
+                </button>
+                <button onclick="clearCart()" class="w-full bg-gray-200 dark:bg-gray-700 hover:bg-gray-300 dark:hover:bg-gray-600 text-gray-700 dark:text-gray-300 font-semibold py-3 rounded-lg transition-all">
+                    Limpar Carrinho
+                </button>
+            </div>
+        </div>
+    </div>
+
+    <script>
+        // Configuração de Dark Mode
+        if (window.matchMedia && window.matchMedia('(prefers-color-scheme: dark)').matches) {
+            document.documentElement.classList.add('dark');
+        }
+        window.matchMedia('(prefers-color-scheme: dark)').addEventListener('change', event => {
+            if (event.matches) {
+                document.documentElement.classList.add('dark');
+            } else {
+                document.documentElement.classList.remove('dark');
+            }
+        });
+
+        // ============================================================
+        // BURGER BUILDER DATA
+        // ============================================================
+        const BURGER_CATEGORIES = [
+            { id: 'pao', label: 'Pão', emoji: '🍞' },
+            { id: 'carne', label: 'Carne', emoji: '🥩' },
+            { id: 'queijo', label: 'Queijo', emoji: '🧀' },
+            { id: 'vegetais', label: 'Vegetais', emoji: '🥬' },
+            { id: 'molhos', label: 'Molhos', emoji: '🫙' },
+            { id: 'extras', label: 'Extras', emoji: '✨' }
+        ];
+
+        const BURGER_DEFAULT_INGREDIENTS = [
+            { id: 'pao1', category: 'pao', name: 'Pão Brioche', emoji: '🍞', price: 5.00 },
+            { id: 'pao2', category: 'pao', name: 'Pão Australiano', emoji: '🍞', price: 6.00 },
+            { id: 'pao3', category: 'pao', name: 'Pão Integral', emoji: '🌾', price: 5.50 },
+            { id: 'pao4', category: 'pao', name: 'Pão Sem Glúten', emoji: '🌿', price: 7.00 },
+            { id: 'carne1', category: 'carne', name: 'Blend 180g', emoji: '🥩', price: 18.00 },
+            { id: 'carne2', category: 'carne', name: 'Smash 120g', emoji: '🥩', price: 14.00 },
+            { id: 'carne3', category: 'carne', name: 'Duplo Blend 360g', emoji: '🥩', price: 32.00 },
+            { id: 'carne4', category: 'carne', name: 'Frango Grelhado', emoji: '🍗', price: 16.00 },
+            { id: 'carne5', category: 'carne', name: 'Hambúrguer Veggie', emoji: '🌱', price: 17.00 },
+            { id: 'queijo1', category: 'queijo', name: 'Cheddar', emoji: '🧀', price: 3.00 },
+            { id: 'queijo2', category: 'queijo', name: 'Mozzarela', emoji: '🧀', price: 2.50 },
+            { id: 'queijo3', category: 'queijo', name: 'Gorgonzola', emoji: '🧀', price: 5.00 },
+            { id: 'queijo4', category: 'queijo', name: 'Prato', emoji: '🧀', price: 2.00 },
+            { id: 'veg1', category: 'vegetais', name: 'Alface', emoji: '🥬', price: 1.50 },
+            { id: 'veg2', category: 'vegetais', name: 'Tomate', emoji: '🍅', price: 2.00 },
+            { id: 'veg3', category: 'vegetais', name: 'Cebola Roxa', emoji: '🧅', price: 1.50 },
+            { id: 'veg4', category: 'vegetais', name: 'Picles', emoji: '🥒', price: 2.50 },
+            { id: 'veg5', category: 'vegetais', name: 'Abacate', emoji: '🥑', price: 4.00 },
+            { id: 'molho1', category: 'molhos', name: 'Maionese Caseira', emoji: '🫙', price: 1.00 },
+            { id: 'molho2', category: 'molhos', name: 'Barbecue', emoji: '🫙', price: 1.50 },
+            { id: 'molho3', category: 'molhos', name: 'Sriracha', emoji: '🌶️', price: 2.00 },
+            { id: 'molho4', category: 'molhos', name: 'Mostarda Dijon', emoji: '🫙', price: 1.50 },
+            { id: 'molho5', category: 'molhos', name: 'Aioli de Alho', emoji: '🧄', price: 2.50 },
+            { id: 'extra1', category: 'extras', name: 'Bacon', emoji: '🥓', price: 4.00 },
+            { id: 'extra2', category: 'extras', name: 'Ovo Frito', emoji: '🍳', price: 3.00 },
+            { id: 'extra3', category: 'extras', name: 'Cebola Caramelizada', emoji: '🧅', price: 3.50 },
+            { id: 'extra4', category: 'extras', name: 'Cogumelo Salteado', emoji: '🍄', price: 3.00 },
+            { id: 'extra5', category: 'extras', name: 'Crispy de Batata', emoji: '🍟', price: 2.50 }
+        ];
+
+        let burgerState = {
+            ingredients: [...BURGER_DEFAULT_INGREDIENTS],
+            selectedIngredients: {},
+            activeCategory: 'pao'
+        };
+
+        // Estado da Aplicação Original
+        let products = [];
+        let cart = [];
+        let currentFilter = 'all';
+        const ADMIN_PASSWORD = 'Marcosvin0121933';
+        let whatsappNumber = '';
+        let lastOrder = [];
+
+        // Inicialização
+        document.addEventListener('DOMContentLoaded', function() {
+            loadProducts();
+            loadCart();
+
+            document.getElementById('adminPassword').addEventListener('keypress', function(e) {
+                if (e.key === 'Enter') loginAdmin();
+            });
+        });
+
+        // ============================================================
+        // BURGER BUILDER FUNCTIONS
+        // ============================================================
+        function renderBurgerCategoryTabs() {
+            const tabsContainer = document.getElementById('burgerCategoryTabs');
+            tabsContainer.innerHTML = BURGER_CATEGORIES.map(cat => {
+                const count = burgerState.ingredients.filter(i => i.category === cat.id).length;
+                return `
+                    <button class="burger-tab-btn ${burgerState.activeCategory === cat.id ? 'active' : ''}" onclick="switchBurgerCategory('${cat.id}')">
+                        ${cat.emoji} ${cat.label}
+                    </button>
+                `;
+            }).join('');
+        }
+
+        function switchBurgerCategory(categoryId) {
+            burgerState.activeCategory = categoryId;
+            renderBurgerCategoryTabs();
+            renderBurgerIngredients();
+        }
+
+        function renderBurgerIngredients() {
+            const grid = document.getElementById('burgerIngredientsGrid');
+            const filtered = burgerState.ingredients.filter(i => i.category === burgerState.activeCategory);
+
+            grid.innerHTML = filtered.map(ing => {
+                const isSelected = burgerState.selectedIngredients[ing.id];
+                return `
+                    <div class="burger-ingredient-card ${isSelected ? 'selected' : ''}" onclick="toggleBurgerIngredient('${ing.id}')">
+                        <div class="burger-ingredient-emoji">${ing.emoji}</div>
+                        <div class="burger-ingredient-name">${ing.name}</div>
+                        <div class="burger-ingredient-price">+R$ ${ing.price.toFixed(2)}</div>
+                    </div>
+                `;
+            }).join('');
+        }
+
+        function toggleBurgerIngredient(ingId) {
+            const ing = burgerState.ingredients.find(i => i.id === ingId);
+            if (!ing) return;
+
+            if (burgerState.selectedIngredients[ingId]) {
+                delete burgerState.selectedIngredients[ingId];
+            } else {
+                burgerState.selectedIngredients[ingId] = ing;
+            }
+
+            renderBurgerIngredients();
+            updateBurgerOrderPanel();
+        }
+
+        function updateBurgerOrderPanel() {
+            const items = Object.values(burgerState.selectedIngredients);
+            const total = items.reduce((sum, ing) => sum + ing.price, 0);
+
+            document.getElementById('burgerTotalAmount').textContent = `R$ ${total.toFixed(2)}`;
+
+            const ordersList = document.getElementById('burgerOrdersList');
+            if (items.length === 0) {
+                ordersList.innerHTML = '<div style="text-align: center; padding: 20px; color: #999;">Selecione ingredientes</div>';
+            } else {
+                ordersList.innerHTML = items.map(ing => `
+                    <div style="background: #f5f5f5; padding: 8px; border-radius: 4px; margin-bottom: 8px; display: flex; justify-content: space-between; align-items: center;">
+                        <div>
+                            <div style="font-weight: 700; font-size: 12px;">${ing.emoji} ${ing.name}</div>
+                            <div style="font-size: 11px; color: #666;">R$ ${ing.price.toFixed(2)}</div>
+                        </div>
+                        <button onclick="toggleBurgerIngredient('${ing.id}')" style="background: none; border: none; color: #D32F2F; cursor: pointer; font-size: 16px;">✕</button>
+                    </div>
+                `).join('');
+            }
+        }
+
+        function addBurgerToCart() {
+            const items = Object.values(burgerState.selectedIngredients);
+            if (items.length === 0) {
+                showAlert('⚠️', 'Atenção', 'Selecione pelo menos um ingrediente!');
+                return;
+            }
+
+            const total = items.reduce((sum, ing) => sum + ing.price, 0);
+            const burgerName = items.map(i => i.name).join(', ');
+
+            const cartItem = {
+                id: Date.now(),
+                name: `Sanduíche Customizado: ${burgerName.substring(0, 30)}...`,
+                price: total,
+                emoji: '🥪',
+                quantity: 1,
+                isBurger: true,
+                ingredients: items
+            };
+
+            cart.push(cartItem);
+            saveCart();
+            updateCartUI();
+
+            burgerState.selectedIngredients = {};
+            renderBurgerIngredients();
+            updateBurgerOrderPanel();
+
+            showAlert('✅', 'Adicionado!', 'Sanduíche adicionado ao carrinho!');
+        }
+
+        // ============================================================
+        // FUNÇÕES ORIGINAIS DO CARDÁPIO
+        // ============================================================
+        function loadProducts() {
+            if (products.length === 0) {
+                products = [
+                    {
+                        id: Date.now() + 1,
+                        name: 'Pizza Mussarela 8 fatias',
+                        category: 'pizza',
+                        description: 'Molho de tomate, milho verde, presunto, mussarela, azeitonas verdes, tomate, cebola, óregano e azeite',
+                        price: 48.00,
+                        emoji: '🍕'
+                    },
+                    {
+                        id: Date.now() + 2,
+                        name: 'Pizza Calabresa 8 fatias',
+                        category: 'pizza',
+                        description: 'Molho especial de tomate, presunto, mussarela, calabresa fatiada, azeitona, tomate, cebola, óregano e azeite',
+                        price: 50.00,
+                        emoji: '🍕'
+                    },
+                    {
+                        id: Date.now() + 3,
+                        name: 'Pizza Bacon 8 fatias',
+                        category: 'pizza',
+                        description: 'Molho de tomate, milho, presunto, mussarela, bacon fatiado, tomate, azeitona, cebola, óregano e azeite',
+                        price: 50.00,
+                        emoji: '🍕'
+                    },
+                    {
+                        id: Date.now() + 4,
+                        name: 'Refrigerante 2L',
+                        category: 'bebida',
+                        description: 'Refrigerante gelado',
+                        price: 12.00,
+                        emoji: '🥤'
+                    },
+                    {
+                        id: Date.now() + 5,
+                        name: 'Água Mineral 1.5L',
+                        category: 'bebida',
+                        description: 'Água mineral natural',
+                        price: 3.00,
+                        emoji: '💧'
+                    }
+                ];
+                saveProducts();
+            }
+            renderProducts();
+            renderAdminProducts();
+            updateAdminStats();
+        }
+
+        function saveProducts() {
+            localStorage.setItem('products', JSON.stringify(products));
+        }
+
+        function loadCart() {
+            const saved = localStorage.getItem('cart');
+            if (saved) {
+                cart = JSON.parse(saved);
+            }
+            updateCartUI();
+        }
+
+        function saveCart() {
+            localStorage.setItem('cart', JSON.stringify(cart));
+        }
+
+        function showClientArea() {
+            document.getElementById('homeScreen').classList.add('hidden');
+            document.getElementById('clientScreen').classList.remove('hidden');
+        }
+
+        function showAdminLogin() {
+            document.getElementById('loginModal').classList.remove('hidden');
+        }
+
+        function closeLoginModal() {
+            document.getElementById('loginModal').classList.add('hidden');
+        }
+
+        function backToHome() {
+            document.getElementById('clientScreen').classList.add('hidden');
+            document.getElementById('homeScreen').classList.remove('hidden');
+            currentFilter = 'all';
+            renderProducts();
+        }
+
+        function filterProducts(category) {
+            currentFilter = category;
+
+            document.querySelectorAll('.filter-btn').forEach(btn => {
+                btn.classList.remove('bg-primary', 'text-white');
+                btn.classList.add('bg-gray-200', 'dark:bg-gray-700', 'text-gray-700', 'dark:text-gray-300');
+            });
+            event.target.classList.remove('bg-gray-200', 'dark:bg-gray-700', 'text-gray-700', 'dark:text-gray-300');
+            event.target.classList.add('bg-primary', 'text-white');
+
+            // Mostrar/esconder burger builder
+            const normalContainer = document.getElementById('normalProductsContainer');
+            const burgerContainer = document.getElementById('burgerBuilderContainer');
+
+            if (category === 'Sanduíches') {
+                normalContainer.classList.add('hidden');
+                burgerContainer.classList.remove('hidden');
+                renderBurgerCategoryTabs();
+                renderBurgerIngredients();
+                updateBurgerOrderPanel();
+            } else {
+                normalContainer.classList.remove('hidden');
+                burgerContainer.classList.add('hidden');
+                renderProducts();
+            }
+        }
+
+        function renderProducts() {
+            const grid = document.getElementById('productsGrid');
+            const emptyMsg = document.getElementById('emptyMessage');
+
+            let filteredProducts = products;
+            if (currentFilter !== 'all') {
+                filteredProducts = products.filter(p => p.category === currentFilter);
+            }
+
+            if (filteredProducts.length === 0) {
+                grid.classList.add('hidden');
+                emptyMsg.classList.remove('hidden');
+                return;
+            }
+
+            grid.classList.remove('hidden');
+            emptyMsg.classList.add('hidden');
+
+            grid.innerHTML = filteredProducts.map(product => `
+                <div class="card-hover bg-white dark:bg-gray-800 rounded-xl shadow-md overflow-hidden">
+                    <div class="p-6">
+                        <div class="text-5xl text-center mb-4">${product.emoji}</div>
+                        <h3 class="text-xl font-bold text-gray-800 dark:text-white mb-2 text-center">
+                            ${product.name}
+                        </h3>
+                        <p class="text-gray-600 dark:text-gray-400 text-sm mb-4 text-center min-h-[3rem]">
+                            ${product.description || ''}
+                        </p>
+                        <div class="flex items-center justify-between mb-4">
+                            <span class="text-2xl font-bold text-primary">
+                                R$ ${product.price.toFixed(2)}
+                            </span>
+                            <span class="text-xs font-semibold text-gray-500 dark:text-gray-400 uppercase px-3 py-1 bg-gray-100 dark:bg-gray-700 rounded-full">
+                                ${getCategoryName(product.category)}
+                            </span>
+                        </div>
+                        <button onclick="addToCart(${product.id})" class="w-full bg-primary hover:bg-primary-dark text-white font-semibold py-3 rounded-lg transition-all">
+                            🛒 Adicionar ao Carrinho
+                        </button>
+                    </div>
+                </div>
+            `).join('');
+        }
+
+        function getCategoryName(category) {
+            const names = {
+                'pizza': '🍕 Pizzas',
+                'bebida': '🥤 Bebidas',
+                'Supermercado': '🛒 Supermercado'
+            };
+            return names[category] || category;
+        }
+
+        function addToCart(productId) {
+            const product = products.find(p => p.id === productId);
+            if (!product) return;
+
+            const existingItem = cart.find(item => item.id === productId && !item.isBurger);
+
+            if (existingItem) {
+                existingItem.quantity++;
+            } else {
+                cart.push({
+                    id: product.id,
+                    name: product.name,
+                    price: product.price,
+                    emoji: product.emoji,
+                    quantity: 1,
+                    isBurger: false
+                });
+            }
+
+            saveCart();
+            updateCartUI();
+            showAlert('✅', 'Adicionado!', `${product.name} foi adicionado ao carrinho!`);
+        }
+
+        function removeFromCart(productId) {
+            cart = cart.filter(item => item.id !== productId);
+            saveCart();
+            updateCartUI();
+        }
+
+        function updateCartQuantity(productId, change) {
+            const item = cart.find(item => item.id === productId);
+            if (!item) return;
+
+            item.quantity += change;
+
+            if (item.quantity <= 0) {
+                removeFromCart(productId);
+            } else {
+                saveCart();
+                updateCartUI();
+            }
+        }
+
+        function updateCartUI() {
+            const cartItems = document.getElementById('cartItems');
+            const cartEmpty = document.getElementById('cartEmpty');
+            const cartSummary = document.getElementById('cartSummary');
+            const badge = document.getElementById('cartBadge');
+
+            const totalItems = cart.reduce((sum, item) => sum + item.quantity, 0);
+
+            if (totalItems > 0) {
+                badge.classList.remove('hidden');
+                badge.textContent = totalItems;
+            } else {
+                badge.classList.add('hidden');
+            }
+
+            if (cart.length === 0) {
+                cartItems.innerHTML = '';
+                cartEmpty.classList.remove('hidden');
+                cartSummary.classList.add('hidden');
+                return;
+            }
+
+            cartEmpty.classList.add('hidden');
+            cartSummary.classList.remove('hidden');
+
+            const total = cart.reduce((sum, item) => sum + (item.price * item.quantity), 0);
+
+            cartItems.innerHTML = cart.map(item => `
+                <div class="bg-gray-50 dark:bg-gray-700 rounded-lg p-4">
+                    <div class="flex items-start justify-between mb-2">
+                        <div class="flex items-start gap-3">
+                            <div class="text-3xl">${item.emoji}</div>
+                            <div>
+                                <h4 class="font-semibold text-gray-800 dark:text-white">${item.name}</h4>
+                                <p class="text-sm text-gray-600 dark:text-gray-400">R$ ${item.price.toFixed(2)}</p>
+                            </div>
+                        </div>
+                        <button onclick="removeFromCart(${item.id})" class="text-red-500 hover:text-red-700">
+                            🗑️
+                        </button>
+                    </div>
+                    <div class="flex items-center justify-between">
+                        <div class="flex items-center gap-3 bg-white dark:bg-gray-600 rounded-lg px-3 py-1">
+                            <button onclick="updateCartQuantity(${item.id}, -1)" class="text-gray-600 dark:text-gray-300 hover:text-primary font-bold text-xl">
+                                −
+                            </button>
+                            <span class="font-semibold text-gray-800 dark:text-white w-8 text-center">${item.quantity}</span>
+                            <button onclick="updateCartQuantity(${item.id}, 1)" class="text-gray-600 dark:text-gray-300 hover:text-primary font-bold text-xl">
+                                +
+                            </button>
+                        </div>
+                        <span class="font-bold text-primary">
+                            R$ ${(item.price * item.quantity).toFixed(2)}
+                        </span>
+                    </div>
+                </div>
+            `).join('');
+
+            document.getElementById('cartSubtotal').textContent = `R$ ${total.toFixed(2)}`;
+            document.getElementById('cartTotal').textContent = `R$ ${total.toFixed(2)}`;
+        }
+
+        function toggleCart() {
+            const sidebar = document.getElementById('cartSidebar');
+            sidebar.classList.toggle('hidden');
+        }
+
+        function clearCart() {
+            showConfirm(
+                '🗑️ Limpar Carrinho',
+                'Tem certeza que deseja remover todos os itens do carrinho?',
+                function() {
+                    cart = [];
+                    saveCart();
+                    updateCartUI();
+                }
+            );
+        }
+
+        function finishOrder() {
+            if (cart.length === 0) return;
+
+            lastOrder = cart.map(item => ({...item}));
+
+            generateReceipt();
+
+            cart = [];
+            saveCart();
+            updateCartUI();
+            toggleCart();
+        }
+
+        function generateReceipt() {
+            const total = lastOrder.reduce((sum, item) => sum + (item.price * item.quantity), 0);
+
+            const orderNumber = Date.now().toString().slice(-6);
+            const orderDate = new Date().toLocaleString('pt-BR', {
+                day: '2-digit',
+                month: '2-digit',
+                year: 'numeric',
+                hour: '2-digit',
+                minute: '2-digit'
+            });
+
+            document.getElementById('orderNumber').textContent = orderNumber;
+            document.getElementById('orderDate').textContent = orderDate;
+
+            const receiptItems = document.getElementById('receiptItems');
+            receiptItems.innerHTML = lastOrder.map(item => `
+                <div class="flex justify-between text-sm">
+                    <div class="flex-1">
+                        <span class="font-semibold text-gray-800">${item.quantity}x</span>
+                        <span class="text-gray-700 ml-2">${item.emoji} ${item.name}</span>
+                        <div class="text-xs text-gray-500 ml-6">R$ ${item.price.toFixed(2)} cada</div>
+                    </div>
+                    <span class="font-semibold text-gray-800">R$ ${(item.price * item.quantity).toFixed(2)}</span>
+                </div>
+            `).join('');
+
+            document.getElementById('receiptSubtotal').textContent = `R$ ${total.toFixed(2)}`;
+            document.getElementById('receiptTotal').textContent = `R$ ${total.toFixed(2)}`;
+
+            document.getElementById('receiptModal').classList.remove('hidden');
+        }
+
+        function closeReceiptModal() {
+            document.getElementById('receiptModal').classList.add('hidden');
+        }
+
+        function downloadReceipt() {
+            const receiptContent = document.getElementById('receiptContent');
+
+            html2canvas(receiptContent, {
+                backgroundColor: '#ffffff',
+                scale: 2,
+                logging: false,
+                useCORS: true
+            }).then(canvas => {
+                canvas.toBlob(function(blob) {
+                    const url = URL.createObjectURL(blob);
+
+                    const link = document.createElement('a');
+                    const orderNumber = document.getElementById('orderNumber').textContent;
+                    link.download = `Pedido_Pizzaria_Delicia_${orderNumber}.png`;
+                    link.href = url;
+
+                    document.body.appendChild(link);
+                    link.click();
+                    document.body.removeChild(link);
+
+                    URL.revokeObjectURL(url);
+
+                    showAlert('✅', 'Sucesso!', 'Comprovante baixado com sucesso! Agora você pode compartilhar no WhatsApp.');
+                });
+            });
+        }
+
+        function shareWhatsApp() {
+            const total = document.getElementById('receiptTotal').textContent;
+            const orderNumber = document.getElementById('orderNumber').textContent;
+
+            let message = `🍕 *PEDIDO - Pizzaria Oba Dellivery*\n\n`;
+            message += `📋 Pedido #${orderNumber}\n\n`;
+            message += `*Itens do Pedido:*\n`;
+
+            lastOrder.forEach(item => {
+                message += `• ${item.quantity}x ${item.emoji} ${item.name}\n`;
+                message += `  R$ ${item.price.toFixed(2)} cada = R$ ${(item.price * item.quantity).toFixed(2)}\n`;
+            });
+
+            message += `\n💰 *Total: ${total}*\n\n`;
+            message += `Aguardo confirmação do pedido! 😊`;
+
+            const encodedMessage = encodeURIComponent(message);
+
+            let whatsappUrl;
+            if (whatsappNumber && whatsappNumber.trim() !== '') {
+                whatsappUrl = `https://wa.me/${whatsappNumber}?text=${encodedMessage}`;
+            } else {
+                whatsappUrl = `https://wa.me/?text=${encodedMessage}`;
+            }
+
+            window.open(whatsappUrl, '_blank');
+        }
+
+        function showConfirm(title, message, onConfirm) {
+            const modal = document.getElementById('confirmModal');
+            document.getElementById('confirmTitle').textContent = title;
+            document.getElementById('confirmMessage').textContent = message;
+
+            const confirmBtn = document.getElementById('confirmOk');
+            const cancelBtn = document.getElementById('confirmCancel');
+
+            const newConfirmBtn = confirmBtn.cloneNode(true);
+            const newCancelBtn = cancelBtn.cloneNode(true);
+
+            confirmBtn.parentNode.replaceChild(newConfirmBtn, confirmBtn);
+            cancelBtn.parentNode.replaceChild(newCancelBtn, cancelBtn);
+
+            newConfirmBtn.addEventListener('click', function() {
+                modal.classList.add('hidden');
+                onConfirm();
+            });
+
+            newCancelBtn.addEventListener('click', function() {
+                modal.classList.add('hidden');
+            });
+
+            modal.classList.remove('hidden');
+        }
+
+        function showAlert(icon, title, message) {
+            const modal = document.getElementById('alertModal');
+            document.getElementById('alertIcon').textContent = icon;
+            document.getElementById('alertTitle').textContent = title;
+            document.getElementById('alertMessage').textContent = message;
+
+            const okBtn = document.getElementById('alertOk');
+            const newOkBtn = okBtn.cloneNode(true);
+            okBtn.parentNode.replaceChild(newOkBtn, okBtn);
+
+            newOkBtn.addEventListener('click', function() {
+                modal.classList.add('hidden');
+            });
+
+            modal.classList.remove('hidden');
+        }
+
+        function renderAdminProducts() {
+            const list = document.getElementById('adminProductsList');
+            const emptyMsg = document.getElementById('adminEmptyMessage');
+
+            if (products.length === 0) {
+                list.innerHTML = '';
+                emptyMsg.classList.remove('hidden');
+                return;
+            }
+
+            emptyMsg.classList.add('hidden');
+
+            list.innerHTML = products.map(product => `
+                <div class="flex items-center justify-between bg-gray-50 dark:bg-gray-700 p-4 rounded-lg">
+                    <div class="flex items-center gap-4 flex-1">
+                        <div class="text-3xl">${product.emoji}</div>
+                        <div class="flex-1">
+                            <h4 class="font-bold text-gray-800 dark:text-white">${product.name}</h4>
+                            <p class="text-sm text-gray-600 dark:text-gray-400">${product.description}</p>
+                            <p class="text-sm font-semibold text-primary">R$ ${product.price.toFixed(2)}</p>
+                        </div>
+                    </div>
+                    <div class="flex gap-2">
+                        <button onclick="editProduct(${product.id})" class="bg-blue-500 hover:bg-blue-600 text-white px-3 py-2 rounded-lg text-sm font-semibold transition-all">
+                            ✏️ Editar
+                        </button>
+                        <button onclick="deleteProduct(${product.id})" class="bg-red-500 hover:bg-red-600 text-white px-3 py-2 rounded-lg text-sm font-semibold transition-all">
+                            🗑️ Deletar
+                        </button>
+                    </div>
+                </div>
+            `).join('');
+        }
+
+        function updateAdminStats() {
+            const totalProducts = products.length;
+            const totalPizzas = products.filter(p => p.category === 'pizza').length;
+            const totalOthers = totalProducts - totalPizzas;
+
+            document.getElementById('totalProducts').textContent = totalProducts;
+            document.getElementById('totalPizzas').textContent = totalPizzas;
+            document.getElementById('totalOthers').textContent = totalOthers;
+        }
+
+        function showAddProductModal() {
+            document.getElementById('editProductId').value = '';
+            document.getElementById('productName').value = '';
+            document.getElementById('productCategory').value = 'Pizzas';
+            document.getElementById('productDescription').value = '';
+            document.getElementById('productPrice').value = '';
+            document.getElementById('productEmoji').value = '';
+            document.getElementById('productModalTitle').textContent = '➕ Novo Produto';
+            document.getElementById('productModal').classList.remove('hidden');
+        }
+
+        function closeProductModal() {
+            document.getElementById('productModal').classList.add('hidden');
+        }
+
+        function editProduct(id) {
+            const product = products.find(p => p.id === id);
+            if (!product) return;
+
+            document.getElementById('editProductId').value = id;
+            document.getElementById('productName').value = product.name;
+            document.getElementById('productCategory').value = product.category;
+            document.getElementById('productDescription').value = product.description;
+            document.getElementById('productPrice').value = product.price;
+            document.getElementById('productEmoji').value = product.emoji;
+            document.getElementById('productModalTitle').textContent = '✏️ Editar Produto';
+            document.getElementById('productModal').classList.remove('hidden');
+        }
+
+        function saveProduct() {
+            const id = document.getElementById('editProductId').value;
+            const name = document.getElementById('productName').value.trim();
+            const category = document.getElementById('productCategory').value;
+            const description = document.getElementById('productDescription').value.trim();
+            const price = parseFloat(document.getElementById('productPrice').value);
+            const emoji = document.getElementById('productEmoji').value.trim();
+
+            if (!name) {
+                showAlert('⚠️', 'Atenção', 'Por favor, preencha o nome do produto.');
+                return;
+            }
+
+            if (!price || price <= 0) {
+                showAlert('⚠️', 'Atenção', 'Por favor, insira um preço válido.');
+                return;
+            }
+
+            if (id) {
+                const index = products.findIndex(p => p.id == id);
+                if (index !== -1) {
+                    products[index] = {
+                        ...products[index],
+                        name,
+                        category,
+                        description,
+                        price,
+                        emoji
+                    };
+                }
+            } else {
+                products.push({
+                    id: Date.now(),
+                    name,
+                    category,
+                    description,
+                    price,
+                    emoji
+                });
+            }
+
+            saveProducts();
+            closeProductModal();
+            renderAdminProducts();
+            updateAdminStats();
+            showAlert('✅', 'Sucesso', 'Produto salvo com sucesso!');
+        }
+
+        function deleteProduct(id) {
+            const product = products.find(p => p.id === id);
+            if (!product) return;
+
+            showConfirm(
+                '🗑️ Excluir Produto',
+                `Tem certeza que deseja excluir "${product.name}"?`,
+                function() {
+                    products = products.filter(p => p.id !== id);
+                    saveProducts();
+                    renderAdminProducts();
+                    updateAdminStats();
+                    showAlert('✅', 'Sucesso', 'Produto excluído com sucesso!');
+                }
+            );
+        }
+
+        function loginAdmin() {
+            const password = document.getElementById('adminPassword').value;
+
+            if (password === ADMIN_PASSWORD) {
+                document.getElementById('loginModal').classList.add('hidden');
+                document.getElementById('clientScreen').classList.add('hidden');
+                document.getElementById('adminScreen').classList.remove('hidden');
+            } else {
+                showAlert('❌', 'Erro', 'Senha incorreta!');
+            }
+        }
+
+        function logoutAdmin() {
+            document.getElementById('adminScreen').classList.add('hidden');
+            document.getElementById('homeScreen').classList.remove('hidden');
+        }
+
+        function saveWhatsAppNumber() {
+            whatsappNumber = document.getElementById('whatsappNumberInput').value.trim();
+            localStorage.setItem('whatsappNumber', whatsappNumber);
+            showAlert('✅', 'Sucesso', 'Número do WhatsApp salvo!');
+        }
+
+        // Carregar número do WhatsApp ao iniciar
+        window.addEventListener('load', function() {
+            const saved = localStorage.getItem('whatsappNumber');
+            if (saved) {
+                whatsappNumber = saved;
+                document.getElementById('whatsappNumberInput').value = whatsappNumber;
+            }
+        });
+    </script>
+</body></html>
